@@ -91,7 +91,7 @@ const platform=params.has('WebAppData')?'max':params.has('tgWebAppData')?'tg':''
 const init=params.get(platform==='tg'?'tgWebAppData':'WebAppData');
 const main=root.querySelector('main');
 const sub=el('sub'),gate=el('gate'),retry=el('retry');
-if(platform==='tg'){
+if(platform==='tg'||platform==='max'){
  const css=document.createElement('style');
  css.textContent='#gate #sub:not([hidden]),#gate.check-sub #retry{display:inline-block;width:100%;max-width:320px;padding:15px 16px;border-radius:32px;font:bold 17px/1.3 system-ui;text-decoration:none}#gate #sub:not([hidden]){background:linear-gradient(110deg,#d9a653,#ffe7ae,#e2af60);color:#111928!important;box-shadow:0 4px 14px #00184555}#gate.check-sub #retry{background:transparent;color:#ffe1a0;border:1px solid #ffe1a0}#gate #sub:focus-visible{outline:3px solid white;outline-offset:3px}';
  root.appendChild(css);
@@ -112,8 +112,8 @@ openMax.onclick=e=>{
  try{const tg=telegram();if(tg?.openLink){tg.openLink(openMax.href);e.preventDefault()}}catch{}
 };
 function notice(msg,subscribe=false,reopen=false){
+ gate.classList.toggle('check-sub',subscribe);
  if(platform==='tg'){
-  gate.classList.toggle('check-sub',subscribe);
   const failed=!subscribe&&!reopen;
   gate.querySelector('h2').textContent=failed?'✨ Волшебство немного задерживается…':'Новогоднее предсказание';
   el('fallback').querySelector('p').textContent=failed?'Перед переходом в MAX отключи VPN.':'В MAX нужна подписка на наш канал.';
