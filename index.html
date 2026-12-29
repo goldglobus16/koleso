@@ -107,6 +107,13 @@ openMax.onclick=e=>{
  try{const tg=telegram();if(tg?.openLink){tg.openLink(openMax.href);e.preventDefault()}}catch{}
 };
 function notice(msg,subscribe=false,reopen=false){
+ if(platform==='tg'){
+  const failed=!subscribe&&!reopen;
+  gate.querySelector('h2').textContent=failed?'✨ Волшебство немного задерживается…':'Новогоднее предсказание';
+  el('fallback').querySelector('p').textContent=failed?'Перед переходом в MAX отключи VPN.':'В MAX нужна подписка на наш канал.';
+  el('message').style.whiteSpace='pre-line';
+  if(failed)msg='Кажется, VPN запутал наши туристические маршруты! ✈️\n\nПопробуй отключить VPN и нажать кнопку ниже или продолжи путешествие в MAX.';
+ }
  el('fallback').hidden=platform!=='tg'||subscribe;
  el('separator').hidden=platform==='tg';
  el('launch').querySelector('a[href^="https://max.ru"]').hidden=platform==='tg';
