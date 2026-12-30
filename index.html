@@ -111,14 +111,15 @@ const openMax=el('openMax');
 openMax.onclick=e=>{
  try{const tg=telegram();if(tg?.openLink){tg.openLink(openMax.href);e.preventDefault()}}catch{}
 };
-function notice(msg,subscribe=false,reopen=false){
+function notice(msg,subscribe=false,reopen=false,code=''){
  gate.classList.toggle('check-sub',subscribe);
  if(platform==='tg'){
   const failed=!subscribe&&!reopen;
   gate.querySelector('h2').textContent=failed?'✨ Волшебство немного задерживается…':'Новогоднее предсказание';
   el('fallback').querySelector('p').textContent=failed?'Перед переходом в MAX отключи VPN.':'В MAX нужна подписка на наш канал.';
   el('message').style.whiteSpace='pre-line';
-  if(failed)msg='Кажется, VPN запутал наши туристические маршруты! ✈️\n\nПопробуй отключить VPN и нажать кнопку ниже или продолжи путешествие в MAX.';
+  if(failed)msg='Не удалось проверить подписку. Попробуй ещё раз или открой колесо в MAX.';
+  if(code)msg+='\n\nКод проверки: '+code;
  }
  el('fallback').hidden=platform!=='tg'||subscribe;
  el('separator').hidden=platform==='tg';
@@ -133,10 +134,16 @@ async function request(action){
  try{
  const r=await fetch('https://16travel.ru/api.php',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({platform,init,action}),signal:controller.signal});
  if(r.status===401)throw Error('expired');
- if(!r.ok)throw Error();
+ if(!r.ok)throw Error('HTTP-'+r.status);
  const data=await r.json();
- if(typeof data.allowed!=='boolean'||(data.prize!==null&&(!Number.isInteger(data.prize)||!trips[data.prize])))throw Error();
+ if(typeof data?.allowed!=='boolean'||(data.prize!==null&&(!Number.isInteger(data.prize)||!trips[data.prize])))throw Error('DATA');
  return data
+ }catch(e){
+ if(platform!=='tg')throw e;
+ if(controller.signal.aborted)throw Error('TIMEOUT');
+ if(e instanceof TypeError)throw Error('NETWORK');
+ if(e instanceof SyntaxError)throw Error('JSON');
+ throw e
  }finally{clearTimeout(timer)}
 }
 function show(){
@@ -162,8 +169,8 @@ async function verify(action){
  wheel.style.transform='rotate('+(2160-index*24)+'deg)';
  const finish=()=>{if(spin.disabled&&!main.hidden)show()};
  wheel.ontransitionend=finish;setTimeout(finish,4900)
- }catch(e){if(e.message==='expired')notice('Закройте окно и откройте колесо заново в мессенджере.',false,true);
- else notice('Не удалось проверить подписку. Если предсказание уже выпало, оно сохранится.')}
+ }catch(e){if(e.message==='expired')notice('Закройте окно и откройте колесо заново в мессенджере.',false,true,'HTTP-401');
+ else notice('Не удалось проверить подписку. Если предсказание уже выпало, оно сохранится.',false,false,/^(HTTP-[0-9]{3}|TIMEOUT|NETWORK|JSON|DATA)$/.test(e.message)?e.message:'APP')}
  finally{busy=false;retry.disabled=false}
 }
 retry.onclick=()=>verify('check');
